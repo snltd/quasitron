@@ -41,16 +41,23 @@
   (= nil val))
 
 (fn not-nil? [val]
-  "Is val nil?"
+  "Is val not nil?"
   (not= nil val))
+
+(fn get [xs k default]
+  "Get a value or a default. Allows xs to be nil"
+  (if (nil? xs)
+      default
+      (or (?. xs k) default)))
 
 ; (fn string-contains? [s char]
 ;   "does string s contain char c?"
 ;   (not= nil (string.find s char true)))
 
-(fn array-contains? [tbl e]
+(fn array-contains? [xs e]
+  "Does xs contain element e?"
   (var found false)
-  (each [_ v (ipairs tbl)]
+  (each [_ v (ipairs xs) &until found]
     (when (= v e)
       (set found true)))
   found)
@@ -119,4 +126,5 @@
  : state-cell-idx
  : sum
  : utf8-chars
+ : get
  : zero?}

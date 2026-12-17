@@ -1,6 +1,17 @@
 (local t (require :faith))
 (local h (require :util.helpers))
 
+(fn test-get []
+  (t.= 10 (h.get {:a 10 :b 20} :a 0))
+  (t.= 20 (h.get {:a 10 :b 20} :b 0))
+  (t.= 0 (h.get {:a 10 :b 20} :c 0))
+  (t.= 1 (h.get nil :c 1))
+  (t.= 1 (h.get {} :c 1)))
+
+(fn test-array-contains? []
+  (t.= true (h.array-contains? [1 2 3 4] 2))
+  (t.= false (h.array-contains? [1 2 3 4] 5)))
+
 (fn test-inc []
   (t.= 6 (h.inc 5)))
 
@@ -71,5 +82,7 @@
  : test-not-neg?
  : test-not-pos?
  : test-active?
+ : test-array-contains?
  : test-flatten
+ : test-get
  : test-sum}

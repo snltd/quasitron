@@ -1,13 +1,20 @@
 (local {: after!} (require :city.timers))
 (local bullets (require :city.bullets))
-(local {: zero? : not-pos? : not-neg? : pp : neg? : pos? : nil? : inc : dec}
-       (require :util.helpers))
+(local {: get
+        : zero?
+        : not-pos?
+        : not-neg?
+        : pp
+        : neg?
+        : pos?
+        : nil?
+        : inc
+        : dec} (require :util.helpers))
 
 (local global-defs (require :global-defs))
 (local state (require :city.state))
 
 ;; units: tiles/s^2. Tune these by feel.
-(local accel 2)
 (local friction 4)
 
 ; (fn move! [dt]
@@ -45,25 +52,28 @@
 
 (fn keyboard [dt]
   (let [v state.player.velocity
-        down love.keyboard.isDown
+        down? love.keyboard.isDown
         k global-defs.keys
-        dx (- (if (down k.down) 1 0) (if (down k.up) 1 0))
-        dy (- (if (down k.right) 1 0) (if (down k.left) 1 0))
+        top-speed state.player.params.top-speed
+        torque state.player.params.torque
+        dx (- (if (down? k.down) 1 0) (if (down? k.up) 1 0))
+        dy (- (if (down? k.right) 1 0) (if (down? k.left) 1 0))
         len (math.sqrt (+ (* dx dx) (* dy dy)))]
     (if (> len 0)
-        ;; input: accelerate along the normalised direction
+        ;; accelerate along the normalised direction
         (do
-          (set v.x (+ v.x (* (/ dx len) accel dt)))
-          (set v.y (+ v.y (* (/ dy len) accel dt))))
+          (set v.x (+ v.x (* (/ dx len) torque dt)))
+          (set v.y (+ v.y (* (/ dy len) torque dt))))
         ;; no input: reduce speed by a fixed amount, floored at zero
-        (let [s (speed)]
-          (when (> s 0)
-            (scale-velocity! (/ (math.max 0 (- s (* friction dt))) s)))))
+        (let [current-speed (speed)]
+          (when (pos? current-speed)
+            (scale-velocity! (/ (math.max 0 (- current-speed (* friction dt)))
+                                current-speed)))))
     ;; clamp the vector length, not each axis
-    (let [s (speed)]
-      (when (> s state.player.top-speed)
-        (scale-velocity! (/ state.player.top-speed s))))
-    (when (down k.fire)
+    (let [current-speed (speed)]
+      (when (> current-speed top-speed)
+        (scale-velocity! (/ top-speed current-speed))))
+    (when (down? k.fire)
       (fire!))))
 
 (fn move! [dt]
