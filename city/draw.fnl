@@ -1,12 +1,17 @@
 (local {: grid->screen} (require :city.maths))
 (local levels (require :data.levels))
 (local defs (require :city.defs))
+(local bullets (require :city.bullets))
+(local player-mod (require :city.player))
 (local state (require :city.state))
 ; (local global-state (require :global-state))
 (local {: pp : half} (require :util.helpers))
 (local player-png (love.graphics.newImage :assets/player.png))
 
 (fn player [row col]
+  (love.graphics.print (player-mod.speed) 10 10)
+  ; (pp state.player)
+  ; (love.graphics.print state.player.max-speed 50 10)
   (let [[x y] (grid->screen col row)]
     (love.graphics.draw player-png x y)))
 
@@ -31,6 +36,7 @@
   (each [y row (ipairs (. levels state.map-key))]
     (each [x cell (ipairs row)]
       (plain-tile x y (if (= cell 1) :line :fill))))
+  (bullets.draw)
   (player state.player.x state.player.y))
 
 {: level}
